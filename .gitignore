@@ -17,3 +17,5 @@ packaging/*tar.xz
 .coverage
 .pytest_cache
 .tox
+.venv
+uv.lock
