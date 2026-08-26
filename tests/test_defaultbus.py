@@ -3,7 +3,7 @@ import sys
 from i2cdevice import BitField, Device, MockSMBus, Register
 
 
-class SMBus():
+class SMBus:
     SMBus = MockSMBus
 
 

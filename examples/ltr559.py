@@ -2,8 +2,8 @@ import sys
 import time
 
 sys.path.insert(0, "../")
-from i2cdevice import BitField, Device, MockSMBus, Register  # noqa: E402
-from i2cdevice.adapter import Adapter, LookupAdapter, U16ByteSwapAdapter  # noqa: E402
+from i2cdevice import BitField, Device, MockSMBus, Register
+from i2cdevice.adapter import Adapter, LookupAdapter, U16ByteSwapAdapter
 
 I2C_ADDR = 0x23
 
@@ -15,7 +15,7 @@ class Bit12Adapter(Adapter):
 
             0bLLLLLLLLXXXXHHHH -> 0bHHHHLLLLLLLL
         """
-        return ((value & 0xFF)) << 8 | ((value & 0xF00) >> 8)
+        return (value & 0xFF) << 8 | ((value & 0xF00) >> 8)
 
     def _decode(self, value):
         """
@@ -135,14 +135,11 @@ if __name__ == "__main__":
     assert part_id.part_number == 0x09
     assert part_id.revision == 0x02
 
-    print("""
+    print(f"""
 Found LTR-559.
-Part ID: 0x{:02x}
-Revision: 0x{:02x}
-    """.format(
-        part_id.part_number,
-        part_id.revision
-    ))
+Part ID: 0x{part_id.part_number:02x}
+Revision: 0x{part_id.revision:02x}
+    """)
 
     print("""
 Soft Reset
@@ -152,7 +149,7 @@ Soft Reset
     try:
         while True:
             status = ltr559.get('ALS_CONTROL').sw_reset
-            print("Status: {}".format(status))
+            print(f"Status: {status}")
             if status == 0:
                 break
             time.sleep(1.0)
@@ -260,7 +257,7 @@ Activating sensor
 
                 lux = ((als0 * ch0_c[ch_idx]) - (als1 * ch1_c[ch_idx])) / 10000
 
-            print("Lux: {:06.2f}, Light CH0: {:04d}, Light CH1: {:04d}, Proximity: {:04d}  New Data LP: 0b{:01d}{:01d}".format(lux, als0, als1, ps0, als_int, ps_int))
+            print(f"Lux: {lux:06.2f}, Light CH0: {als0:04d}, Light CH1: {als1:04d}, Proximity: {ps0:04d}  New Data LP: 0b{als_int:01d}{ps_int:01d}")
             time.sleep(0.05)
     except KeyboardInterrupt:
         pass

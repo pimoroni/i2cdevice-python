@@ -23,7 +23,7 @@ class LookupAdapter(Adapter):
         for k, v in self.lookup_table.items():
             if v == value:
                 return k
-        raise ValueError("{} not in lookup table".format(value))
+        raise ValueError(f"{value} not in lookup table")
 
     def _encode(self, value):
         if self.snap and type(value) in [int, float]:

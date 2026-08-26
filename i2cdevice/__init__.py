@@ -62,7 +62,7 @@ class MockSMBus:
     def __init__(self, i2c_bus, default_registers=None):
         self.regs = [0 for _ in range(255)]
         if default_registers is not None:
-            for index in default_registers.keys():
+            for index in default_registers:
                 self.regs[index] = default_registers.get(index)
 
     def write_i2c_block_data(self, i2c_address, register, values):
@@ -72,7 +72,7 @@ class MockSMBus:
         return self.regs[register:register + length]
 
 
-class _RegisterProxy(object):
+class _RegisterProxy:
     """Register Proxy
 
     This proxy catches lookups against non existent get_fieldname and set_fieldname methods
@@ -112,7 +112,7 @@ class _RegisterProxy(object):
         self.device.unlock_register(self.register.name)
 
 
-class Register():
+class Register:
     """Store information about an i2c register"""
     def __init__(self, name, address, fields=None, bit_width=8, read_only=False, volatile=True):
         self.name = name
@@ -129,7 +129,7 @@ class Register():
         self.namedtuple = namedtuple(self.name, sorted(self.fields))
 
 
-class BitField():
+class BitField:
     """Store information about a field or flag in an i2c register"""
     def __init__(self, name, mask, adapter=None, bit_width=8, read_only=False):
         self.name = name
@@ -144,7 +144,7 @@ class BitFlag(BitField):
         BitField.__init__(self, name, 1 << bit, adapter=None, bit_width=8, read_only=read_only)
 
 
-class Device(object):
+class Device:
     def __init__(self, i2c_address, i2c_dev=None, bit_width=8, registers=None):
         self._bit_width = bit_width
 
@@ -195,7 +195,7 @@ class Device(object):
         if address in self._i2c_addresses:
             self._i2c_address = address
             return True
-        raise ValueError("Address {:02x} invalid!".format(address))
+        raise ValueError(f"Address {address:02x} invalid!")
 
     def next_address(self):
         next_addr = self._i2c_addresses.index(self._i2c_address)
@@ -214,7 +214,7 @@ class Device(object):
         """
         self.read_register(register)
         self.lock_register(register)
-        for field in kwargs.keys():
+        for field in kwargs:
             value = kwargs.get(field)
             self.set_field(register, field, value)
         self.write_register(register)
@@ -249,7 +249,7 @@ class Device(object):
             try:
                 value = field.adapter._decode(value)
             except ValueError as value_error:
-                raise ValueError("{}: {}".format(field.name, str(value_error)))
+                raise ValueError(f"{field.name}: {value_error!s}") from value_error
 
         return value
 
