@@ -1,6 +1,10 @@
 from collections import namedtuple
+from importlib.metadata import PackageNotFoundError, version
 
-__version__ = "1.0.0"
+try:
+    __version__ = version("i2cdevice")
+except PackageNotFoundError:
+    __version__ = "0.0.0"
 
 
 def _mask_width(value, bit_width=8):
